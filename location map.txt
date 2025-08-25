@@ -1,0 +1,40 @@
+Task 1
+GEOLOCATION TRACKER
+Develop a script that fetches the user's geolocation using an IP address
+and displays it on a map.
+
+import requests
+import folium
+
+# Step 1: Get geolocation data using IP
+def get_location():
+    try:
+        response = requests.get("https://ipinfo.io/json")
+        data = response.json()
+        loc = data['loc'].split(',')  # 'loc' is something like "37.3860,-122.0838"
+        latitude = float(loc[0])
+        longitude = float(loc[1])
+        city = data.get('city', 'Unknown')
+        country = data.get('country', 'Unknown')
+        return latitude, longitude, city, country
+    except Exception as e:
+        print("Error getting location:", e)
+        return None
+
+# Step 2: Create and show a map
+def show_map(latitude, longitude, city, country):
+    location_map = folium.Map(location=[latitude, longitude], zoom_start=12)
+    folium.Marker(
+        [latitude, longitude],
+        popup=f"{city}, {country}",
+        tooltip="Your Location"
+    ).add_to(location_map)
+    location_map.save("your_location_map.html")
+    print("Map saved as 'your_location_map.html'. Open it in your browser.")
+
+# Main
+location = get_location()
+if location:
+    lat, lon, city, country = location
+    print(f"Your location: {city}, {country} ({lat}, {lon})")
+    show_map(lat, lon, city, country)
